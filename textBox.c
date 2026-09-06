@@ -42,9 +42,6 @@ void fillText(TextBox *box, char *string) {
 				}
 			}
 		}
-		char buff[100];
-		sprintf(buff, "%s\n width: %i, lines: %i\n", string, width, box->lines);
-		debugWrite(buff);
 	} else {
 		box->lines = 1;
 	}
