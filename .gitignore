@@ -1,0 +1,7 @@
+*.o
+*.d
+lib/
+lsan.supp
+debug.log
+
+tui
