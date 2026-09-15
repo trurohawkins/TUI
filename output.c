@@ -14,6 +14,8 @@ bool initScreen() {
 	printf("\033[3J"); // clear screen
 	printf("\033[?25l"); // hide cursor
 	fflush(stdout);
+
+	initTextBoxes(32);
 }
 
 void *outputLoop(void *data) {

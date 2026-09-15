@@ -1,6 +1,7 @@
 #include "textBox.h"
 
-TextBox textBoxes[MAX_TEXT_BOXES];
+TextBox *textBoxes = 0;
+int textBoxCapacity = 0;
 int currentTextBox = -1;
 
 TextBox *makeTextBox(TextBox *box, int width, int height, char *string) {
@@ -21,10 +22,40 @@ TextBox *makeTextBox(TextBox *box, int width, int height, char *string) {
 	box->frame = frame;
 	uint8_t color[3] = {255, 255, 255};
 	memcpy(box->color, color, sizeof(uint8_t) * 3);
-	fillText(box, string);
+	box->text = makeText(string, max(1, width - 4));
+	fillText(box->text, string);
 	return box;
 }
 
+void initTextBoxes(int num) {
+	if (textBoxes) {
+		free(textBoxes);
+	}
+	textBoxCapacity = num;
+	char buff[100];
+	sprintf(buff, "initalizint textBoxes to %i\n", num);
+	debugWrite(buff);
+	textBoxes = calloc(textBoxCapacity, sizeof(TextBox));
+}
+
+int createTextBox(int width, int height, char *string) {
+	int tBox = currentTextBox + 1;
+	if (tBox >= textBoxCapacity) {
+		textBoxCapacity *= 2;
+		char buff[100];
+		sprintf(buff, "increasign text box capacity to %i for new index\n", textBoxCapacity, tBox);
+		debugWrite(buff);
+		TextBox *newBoxes = calloc(textBoxCapacity, sizeof(TextBox));
+		memcpy(newBoxes, textBoxes, sizeof(TextBox) * (textBoxCapacity/2));
+		free(textBoxes);
+		textBoxes = newBoxes;
+	}
+	makeTextBox(&textBoxes[tBox], width, height, string);
+	currentTextBox = tBox;
+	return tBox;
+}
+
+/*
 void fillText(TextBox *box, char *string) {
 	int len = strlen(string);
 	memset(box->string, 0, TEXT_BOX_STRING_LENGTH);
@@ -46,32 +77,35 @@ void fillText(TextBox *box, char *string) {
 		box->lines = 1;
 	}
 }
+*/
 
 void drawTextBox(TextBox *box, int posX, int posY) {
 	drawBox(&box->frame, posX, posY);
-	int len = strlen(box->string);
+	//if we have heap allocated string use that otherwise use inline string
+	char *string = box->text->string ? box->text->string : box->text->inlineString;
+	int len = strlen(string);
 	if (len > 0) {
-		int width = min(box->frame.size[0] - 4, len);
+		int width = min(box->text->width, len);
 		int startX = posX - width/2;
 		int xp = startX;//posX - width/2;
 
-		int lines = box->lines;// divideUp(len, width);
+		int lines = box->text->lines;// divideUp(len, width);
 		//int renderHeight = box->frame.size[1] - 4;
-		int yp = posY;// - lines / 2;//- renderHeight/2 + lines;
+		int yp = lines % 2 == 0 ? posY - 1 : posY;
 		for (int i = 0; i < len; i++) {
-			if (validChar(box->string[i])) {
+			if (validChar(string[i])) {
 				if (xp >= 0 && yp >= 0 && xp < tapestry.width && yp < tapestry.height) {
 						int pos = (yp * tapestry.width) + xp;
 						Glyph *g = &tapestry.content[pos];
 						memset(g->symbol, 0, 5);
-						g->symbol[0] = box->string[i];
+						g->symbol[0] = string[i];
 						g->fg.rgb[0] = box->color[0];
 						g->fg.rgb[1] = box->color[1];
 						g->fg.rgb[2] = box->color[2];
 						xp++;
 				}
 			}
-			if (xp - startX % width == 0 || box->string[i] == '\n') {
+			if (xp - startX % width == 0 || string[i] == '\n') {
 				xp = startX;
 				yp++;
 			}
@@ -90,26 +124,25 @@ void freeTextBox(TextBox* box) {
 }
 
 TextBox *getTextBox(int tBox) {
-	if (tBox >= 0 && tBox < MAX_TEXT_BOXES) {
+	if (tBox >= 0 && tBox < textBoxCapacity) {
 		return &textBoxes[tBox];
 	} else {
 		return 0;
 	}
 }
 
-int createTextBox(int width, int height, char *string) {
-	int tBox = currentTextBox + 1;
-	if (tBox < MAX_TEXT_BOXES) {
-		makeTextBox(&textBoxes[tBox], width, height, string);
-		//textBoxes[tBox] = *box;
-		//freeTextBox(box);
-		currentTextBox = tBox;
-		return tBox;
-	}
-	return -1;
-}
-
 void freeTextBoxes() {
+	if (textBoxes) {
+		for (int i = 0; i < textBoxCapacity; i++) {
+			if (textBoxes[i].text) {
+				if (textBoxes[i].text->string) {
+					free(textBoxes[i].text->string);
+				}
+				free(textBoxes[i].text);
+			}
+		}
+		free(textBoxes);
+	}
 }
 
 bool validChar(char c) {
