@@ -91,7 +91,7 @@ void drawTextBox(TextBox *box, int posX, int posY) {
 
 		int lines = box->text->lines;// divideUp(len, width);
 		// there should be some kind of centering/alignmnet logic
-		int yp = posY;//lines % 2 == 0 ? posY -1 : posY;
+		int yp = posY + (lines / 2);//lines % 2 == 0 ? posY -1 : posY;
 		for (int i = 0; i < len; i++) {
 			if (validChar(string[i])) {
 				if (xp >= 0 && yp >= 0 && xp < tapestry.width && yp < tapestry.height) {
@@ -105,7 +105,7 @@ void drawTextBox(TextBox *box, int posX, int posY) {
 						xp++;
 				}
 			}
-			if (xp - startX % width == 0 || string[i] == '\n') {
+			if ((xp - startX) % width == 0 || string[i] == '\n') {
 				xp = startX;
 				yp--;
 			}

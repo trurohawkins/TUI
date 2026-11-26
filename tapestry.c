@@ -60,6 +60,7 @@ void fillTapestry(int currentFrame) {
 				} else if (reco.cmd == 1) {
 					memcpy(box->color, reco.data, sizeof(uint8_t) * 3);
 				} else if (reco.cmd == 2) {
+					//printfFile("filling text with %s\n", reco.data);
 					fillText(box->text, reco.data);
 				}
 			}
