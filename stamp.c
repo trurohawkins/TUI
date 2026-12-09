@@ -17,17 +17,19 @@ void renderStamp(int index, int scrnX, int scrnY, uint8_t r, uint8_t g, uint8_t 
 		for (int i = 0; i < tapestryStride; i++) {
 			int pos = (scrnY * tapestry.width) + (tapestryStride * scrnX + i);
 			Glyph *glyph = &tapestry.content[pos];
-			if (stamp) {
-				if (stamp->img[i]) {
-					memcpy(glyph->symbol, stamp->img[i], 5);
+			if (glyph) {
+				if (stamp) {
+					if (stamp->img[i]) {
+						memcpy(glyph->symbol, stamp->img[i], 5);
+					}
+					glyph->fg.rgb[0] = r;
+					glyph->fg.rgb[1] = g;
+					glyph->fg.rgb[2] = b;
+				} else {
+					glyph->bg.rgb[0] = r;
+					glyph->bg.rgb[1] = g;
+					glyph->bg.rgb[2] = b;
 				}
-				glyph->fg.rgb[0] = r;
-				glyph->fg.rgb[1] = g;
-				glyph->fg.rgb[2] = b;
-			} else {
-				glyph->bg.rgb[0] = r;
-				glyph->bg.rgb[1] = g;
-				glyph->bg.rgb[2] = b;
 			}
 		}
 	}
